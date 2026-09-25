@@ -185,10 +185,7 @@ type Renderer struct {
 
 // New creates a renderer sized to the machine.
 func New() *Renderer {
-	n := runtime.NumCPU()
-	if n < 1 {
-		n = 1
-	}
+	n := max(runtime.NumCPU(), 1)
 	return &Renderer{workers: n}
 }
 
@@ -301,9 +298,9 @@ func (r *Renderer) HeightGrid(nx, ny int) ([]float32, bool) {
 
 	sw, sh := w*ss, h*ss
 	out := make([]float32, nx*ny)
-	for j := 0; j < ny; j++ {
+	for j := range ny {
 		sy := min(j*sh/ny, sh-1)
-		for i := 0; i < nx; i++ {
+		for i := range nx {
 			sx := min(i*sw/nx, sw-1)
 			out[j*nx+i] = data[sy*sw+sx]
 		}
@@ -422,9 +419,7 @@ func (r *Renderer) computePass(req Request, smp *sampler, data []float32, sw, sh
 	var candidates, skipped atomic.Int64
 	var wg sync.WaitGroup
 	for w := 0; w < r.workers; w++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			// Each worker gets its own sampler: Perturb takes the options by
 			// pointer, and the reference orbit is shared read-only.
 			smp := *smp
@@ -461,7 +456,7 @@ func (r *Renderer) computePass(req Request, smp *sampler, data []float32, sw, sh
 					fillBlock(data, sw, sh, sx, sy, step, sampleValue(res, mode, dx))
 				}
 			}
-		}()
+		})
 	}
 	wg.Wait()
 	if stop.Load() {
@@ -712,10 +707,8 @@ func colorize(dst *image.RGBA, data []float32, w, h, ss int, cs ColorSpec, worke
 
 	var next atomic.Int64
 	var wg sync.WaitGroup
-	for k := 0; k < workers; k++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+	for range workers {
+		wg.Go(func() {
 			for {
 				y := int(next.Add(1) - 1)
 				if y >= h {
@@ -725,11 +718,11 @@ func colorize(dst *image.RGBA, data []float32, w, h, ss int, cs ColorSpec, worke
 					return
 				}
 				di := dst.PixOffset(0, y)
-				for x := 0; x < w; x++ {
+				for x := range w {
 					var rs, gs, bs float64
-					for sy := 0; sy < ss; sy++ {
+					for sy := range ss {
 						row := data[(y*ss+sy)*sw+x*ss:]
-						for sx := 0; sx < ss; sx++ {
+						for sx := range ss {
 							c := m.at(row[sx])
 							rs += float64(c.R)
 							gs += float64(c.G)
@@ -755,7 +748,7 @@ func colorize(dst *image.RGBA, data []float32, w, h, ss int, cs ColorSpec, worke
 					di += 4
 				}
 			}
-		}()
+		})
 	}
 	wg.Wait()
 }

@@ -67,7 +67,7 @@ func TestLoadMap(t *testing.T) {
 	var b strings.Builder
 	b.WriteString("; a comment line\n")
 	b.WriteString("10 20 30\n") // interior
-	for i := 0; i < 255; i++ {
+	for i := range 255 {
 		fmt.Fprintf(&b, "%d %d %d\n", i, 255-i, (i*3)%256)
 	}
 	path := filepath.Join(t.TempDir(), "test.map")

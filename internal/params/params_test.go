@@ -106,7 +106,7 @@ func TestHistoryGestureCollapses(t *testing.T) {
 	h.Push(start)
 
 	moved := start
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		if i == 0 {
 			h.BeginGesture(moved)
 		}

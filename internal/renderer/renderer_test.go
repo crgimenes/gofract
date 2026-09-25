@@ -119,7 +119,7 @@ func TestRecolorKeepsGeometry(t *testing.T) {
 func TestRapidRestartsSettleOnTheLastRequest(t *testing.T) {
 	r := New()
 	var last Request
-	for i := 0; i < 40; i++ {
+	for i := range 40 {
 		req := request(120, 90, 400)
 		req.View = req.View.Pan(float64(-i), 0)
 		last = req

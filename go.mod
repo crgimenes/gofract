@@ -3,7 +3,7 @@ module github.com/vmaciel/gofract
 go 1.27.1
 
 require (
-	github.com/hajimehoshi/ebiten/v2 v2.10.2
+	github.com/hajimehoshi/ebiten/v2 v2.10.3
 	golang.org/x/image v0.46.0
 )
 

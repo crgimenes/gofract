@@ -460,7 +460,7 @@ func (c *Context) Swatch(r Rect, at func(t float64) color.RGBA) {
 	if n < 1 {
 		return
 	}
-	for i := 0; i < n; i++ {
+	for i := range n {
 		x := r.X + float64(i)
 		c.Fill(Rect{x, r.Y, 1.5, r.H}, at(float64(i)/float64(n)))
 	}
